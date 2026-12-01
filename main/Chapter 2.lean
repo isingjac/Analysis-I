@@ -49,13 +49,32 @@ example : 6 ≠ 2 := by
 -- 2.2 Addition
 -------------------------------
 
+-- Definition 2.2.1
+lemma my_zero_add (n : Nat) : 0 + n = n := by
+  apply zero_add
+
+lemma my_succ_add (n m : Nat) : Nat.succ n + m = Nat.succ (n + m) := by
+  apply Nat.succ_add
+
+lemma add_one_succ (n : Nat) : n + 1 = Nat.succ n := by
+  induction n with
+  | zero =>
+    rw [my_zero_add]
+  | succ n h =>
+    rw [h]
+
 -- Lemma 2.2.2
 lemma my_add_zero (n : Nat) : n + 0 = n := by
-  sorry
+  induction n with
+  | zero => rfl
+  | succ n h => rw [add_one_succ] --should follow by rw [my_succ_add, h] idk why lean auto solves
 
 -- Lemma 2.2.3
 lemma my_add_succ (n m : Nat) : n + Nat.succ m = Nat.succ (n+m) := by
-  sorry
+  induction n with
+  | zero => repeat rw [my_zero_add]
+  | succ n h =>
+    rw [add_one_succ, my_succ_add, h, my_succ_add]
 
 -- Proposition 2.2.4
 lemma my_add_comm (n m : Nat) : n + m = m + n := by
@@ -69,5 +88,10 @@ lemma my_add_assoc (a b c : Nat) : (a + b) + c = a + (b + c) := by
 lemma my_add_left_cancel (a b c : Nat) : a + b = a + c → b = c := by
   sorry
 
-def isPos (n : Nat) : Prop :=
+-- Definition 2.2.7
+def isPos (n : Nat) : Bool :=
   n ≠ 0
+
+-- Proposition 2.2.8
+lemma pos_add_pos (n m : Nat) : isPos n → isPos (n+m) := by
+  sorry
