@@ -1,3 +1,5 @@
+module
+
 import Mathlib
 /-!
 Chapter 2 in Terrance Tao's Analysis I
@@ -8,7 +10,7 @@ Chapter 2 in Terrance Tao's Analysis I
 -------------------------------
 
 -- Axiom 2.3
-theorem zero_ne_succ (n : Nat) : Nat.succ n ≠ Nat.zero := by
+theorem zero_ne_succ (n : Nat) : Nat.succ n ≠ 0 := by
   intro h
   cases h
 
@@ -78,20 +80,74 @@ lemma my_add_succ (n m : Nat) : n + Nat.succ m = Nat.succ (n+m) := by
 
 -- Proposition 2.2.4
 lemma my_add_comm (n m : Nat) : n + m = m + n := by
-  sorry
+  induction n with
+  | zero => rw [zero_add, add_zero]
+  | succ n h => rw [add_one_succ, my_succ_add, my_add_succ, h]
 
 -- Proposition 2.2.5
 lemma my_add_assoc (a b c : Nat) : (a + b) + c = a + (b + c) := by
-  sorry
+  induction c with
+  | zero => repeat rw [my_add_zero]
+  | succ n h => rw [add_one_succ, my_add_succ, h, my_add_succ, my_add_succ]
 
 -- Proposition 2.2.6
 lemma my_add_left_cancel (a b c : Nat) : a + b = a + c → b = c := by
-  sorry
+  intro h
+  induction a with
+  | zero =>
+    rw [my_zero_add, my_zero_add] at h
+    exact h
+  | succ n h1 =>
+    rw [add_one_succ] at h
+    rw [my_succ_add, my_succ_add] at h --I used repeat rw and it crashed my pc :(
+    apply succ_inj at h
+    apply h1 at h
+    exact h
 
 -- Definition 2.2.7
 def isPos (n : Nat) : Bool :=
   n ≠ 0
 
 -- Proposition 2.2.8
-lemma pos_add_pos (n m : Nat) : isPos n → isPos (n+m) := by
+lemma pos_add_pos (n m : Nat) : n ≠ 0 → n+m ≠ 0 := by
+  intro h
+  induction m with
+  | zero =>
+    rw [add_zero]
+    exact h
+  | succ l h1 =>
+    rw [add_one_succ, my_add_succ]
+    apply zero_ne_succ
+
+-- Corollary 2.2.9
+example (a b : Nat) : a + b =0 → a = 0 ∧ b = 0 := by
   sorry
+
+-- Lemma 2.2.10
+example (a b : Nat) : ∃! b , Nat.succ b = a := by
+  sorry
+
+-- Proposition 2.2.12
+-- (a)
+example (a : Nat) : a ≥ a := by
+  sorry
+
+-- (b)
+example (a b c : Nat) : a ≥ b ∧ b ≥ c → a ≥ c := by
+  sorry
+
+-- (c)
+example (a b : Nat) : a ≥ b ∧ b ≥ a → a = b := by
+  sorry
+
+-- (d)
+example (a b c : Nat) : a ≥ b ↔ a + c ≥ b + c := by
+  sorry
+
+-- (e)
+example (a b : Nat) : a < b ↔ Nat.succ a ≤ b := by
+  sorry
+
+-- (f)
+--example (a b d : Nat) : a < b ↔ ∃ d where  isPos d ∧  b = a + d := by
+--  sorry
