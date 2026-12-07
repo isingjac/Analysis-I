@@ -120,17 +120,43 @@ lemma pos_add_pos (n m : Nat) : n ≠ 0 → n+m ≠ 0 := by
     apply zero_ne_succ
 
 -- Corollary 2.2.9
-example (a b : Nat) : a + b =0 → a = 0 ∧ b = 0 := by
-  sorry
+example (a b : Nat) : a + b = 0 → (a = 0 ∧ b = 0) := by
+  contrapose
+  intro h
+  push Not
+  rw [not_and_or] at h
+  have h1 (x y : Nat): ¬x = 0 → x + y ≠ 0 := by
+    intro h2
+    induction y with
+    | zero =>
+      rw [add_zero]
+      push Not at h2
+      exact h2
+    | succ n h3 =>
+      rw [add_one_succ, my_add_succ]
+      apply zero_ne_succ
+  rcases h with ha | hb
+  · apply h1 a b at ha
+    exact ha
+  · rw [my_add_comm]
+    apply h1 b a at hb
+    exact hb
+
+
 
 -- Lemma 2.2.10
 example (a b : Nat) : ∃! b , Nat.succ b = a := by
   sorry
 
+-- Definition 2.2.11
+lemma geq_add (a b : Nat) : a ≥ b → ∃c , a = b + c := by
+  exact fun a_1 ↦ Nat.exists_eq_add_of_le a_1
+
 -- Proposition 2.2.12
 -- (a)
 example (a : Nat) : a ≥ a := by
   sorry
+
 
 -- (b)
 example (a b c : Nat) : a ≥ b ∧ b ≥ c → a ≥ c := by
