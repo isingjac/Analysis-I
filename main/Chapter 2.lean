@@ -212,7 +212,7 @@ example (a b c : Nat) : a ≤ b ↔ a + c ≤ b + c := by
     use y
 
 -- (e)
-example (a b : Nat) : a < b ↔ Nat.succ a ≤ b := by
+lemma lt_succ_le (a b : Nat) : a < b ↔ Nat.succ a ≤ b := by
   constructor
   · intro h1
     obtain ⟨x, hx⟩ := h1
@@ -223,7 +223,7 @@ example (a b : Nat) : a < b ↔ Nat.succ a ≤ b := by
     use y
     rw [hy, my_add_succ, my_succ_add]
 
--- (f)
+-- (f) just realized this proof is circular because def 2.2.11 is wrong
 example (a b : Nat) : a < b ↔ ∃ d, d ≠ 0 ∧  b = a + d := by
   constructor
   · intro h1
@@ -242,6 +242,172 @@ example (a b : Nat) : a < b ↔ ∃ d, d ≠ 0 ∧  b = a + d := by
     symm at hz1
     rw [hz1] at h2y
     use z
+
+-- Proposition 2.2.13
+example (a b : Nat)  :
+  ((a < b) ∧ ¬(a = b) ∧ ¬(a > b)) ∨
+  (¬(a < b) ∧ (a = b) ∧ ¬(a > b)) ∨
+  (¬(a < b) ∧ ¬(a = b) ∧ (a > b)) := by
+  cases a with
+  | zero =>
+    cases b with
+    |zero =>
+      --a = 0 and b = 0 then a = b
+      right
+      left
+      constructor
+      · intro h1
+        obtain ⟨a, h1a⟩ := h1
+        rw [my_zero_add] at h1a
+        symm at h1a
+        apply zero_ne_succ at h1a
+        exact h1a
+      · constructor
+        · trivial
+        · intro h2
+          obtain ⟨a, h2a⟩ := h2
+          rw [my_zero_add] at h2a
+          symm at h2a
+          apply zero_ne_succ at h2a
+          exact h2a
+    |succ bn =>
+      --a=0 and b = succ n aka b ≠ 0 so a < b
+      left
+      rw [add_one_succ]
+      constructor
+      · use bn
+        rw [zero_add]
+      · constructor
+        · intro h3
+          symm at h3
+          apply zero_ne_succ at h3
+          exact h3
+        · intro h4
+          obtain ⟨a, h4a⟩ := h4
+          rw [my_add_succ] at h4a
+          symm at h4a
+          apply zero_ne_succ at h4a
+          exact h4a
+  |succ an=>
+    induction b with
+    |zero =>
+      --a = succ n aka a≠0 and b = 0 then a > b
+      right
+      right
+      rw [add_one_succ]
+      constructor
+      · intro h5
+        obtain ⟨a, h5a⟩ := h5
+        rw [my_add_succ] at h5a
+        symm at h5a
+        apply zero_ne_succ at h5a
+        exact h5a
+      · constructor
+        · intro h6
+          apply zero_ne_succ at h6
+          exact h6
+        · use an
+          rw [my_zero_add]
+    |succ bn hbn=>
+      --a ≠ zero and b ≠ 0 then any of the three could be true for b+1
+      rw [add_one_succ, add_one_succ]
+      rw [add_one_succ] at hbn
+      rcases hbn with hbn1 | hbn2 | hbn3
+      --Suppose succ an < bn then succ an < succ bn
+      rcases hbn1 with ⟨hbn1a, hbn1b, hbn1c⟩
+      left
+      constructor
+      --Prove a<b
+      · obtain ⟨bm, hbm⟩ := hbn1a
+        use bm.succ
+        rw [my_succ_add, hbm, my_succ_add]
+        trivial
+      · constructor
+        --Prove a=b is false
+        · intro h7
+          obtain ⟨bm, h7bm⟩ := hbn1a
+          rw [h7bm, ← my_add_succ] at h7
+          nth_rewrite 1 [← my_add_zero an.succ] at h7
+          apply my_add_left_cancel at h7
+          symm at h7
+          apply zero_ne_succ at h7
+          exact h7
+        --Prove a>b is false
+        · intro h8
+          obtain ⟨bm, h8bm⟩ := hbn1a
+          rw [h8bm] at h8
+          obtain ⟨bl, h8bl⟩ := h8
+          nth_rewrite 1 [← my_add_zero an.succ] at h8bl
+          rw [← my_add_succ, add_assoc, my_add_succ] at h8bl
+          apply my_add_left_cancel at h8bl
+          symm at h8bl
+          apply zero_ne_succ at h8bl
+          exact h8bl
+      --Suppose succ an = bn then succ an < succ bn
+      rcases hbn2 with ⟨hbn2a, hbn2b, hbn2c⟩
+      left
+      constructor
+      --Prove a<b
+      · use 0
+        rw [my_add_succ, my_add_zero, add_one_succ, hbn2b]
+      · constructor
+        --Prove a=b false
+        · intro h9
+          rw [← my_add_zero an.succ, hbn2b, ←add_one_succ] at h9
+          apply add_left_cancel at h9
+          symm at h9
+          apply zero_ne_succ at h9
+          exact h9
+        --Prove a>b false
+        · intro h10
+          obtain ⟨bm, h10bm⟩ := h10
+          rw [← my_add_zero an.succ,hbn2b, ← add_one_succ, add_assoc, my_add_succ] at h10bm
+          apply add_left_cancel at h10bm
+          symm at h10bm
+          apply zero_ne_succ at h10bm
+          exact h10bm
+      --Suppose succ an>bn then succ an >= bn
+      rcases hbn3 with ⟨hbn3a, hbn3b, hbn3c⟩
+      right
+      right
+      constructor
+      --Prove an > bn
+      · intro h11
+        obtain ⟨am, h11am⟩ := h11
+        obtain ⟨bm, h11bm⟩ := hbn3c
+        rw [← my_add_zero an.succ,my_add_succ, ← my_succ_add, h11am, add_assoc] at h11bm
+        apply add_left_cancel at h11bm
+        rw [my_succ_add] at h11bm
+        symm at h11bm
+        apply zero_ne_succ at h11bm
+        exact h11bm
+      · constructor
+        · intro h12
+          obtain ⟨am, h12am⟩ := hbn3c
+          sorry
+
+        · sorry
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 -------------------------------
 -- 2.3 Multiplication
