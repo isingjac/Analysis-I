@@ -352,37 +352,69 @@ lemma order_exist (a b : Nat) : (a < b) ∨ (a = b) ∨ (a > b) := by
 lemma succ_mul (n m : Nat) : Nat.succ n * m = (n * m) + m := by
   linarith
 
--- Lemma 2.3.2
-lemma my_mul_comm (n m : Nat) : n * m = m * n := by
-  sorry
-
--- Lemma 2.3.3
 lemma mul_zero (n : Nat) : n * 0 = 0 := by
   induction n with
   |zero =>
     rw [zero_mul]
   |succ m hm =>
-    sorry
+    rw [add_one_succ, succ_mul, hm, add_zero]
 
+lemma mul_succ (n m : Nat) : n * Nat.succ m = n * m + n := by
+  induction n with
+  | zero =>
+    rw [zero_mul, zero_mul, add_zero]
+  | succ a ha =>
+    rw [add_one_succ, succ_mul, succ_mul, ha, my_add_succ]
+    rw [my_add_succ, add_assoc, add_comm a m, ← add_assoc]
+
+-- Lemma 2.3.2
+lemma my_mul_comm (n m : Nat) : n * m = m * n := by
+  induction n with
+  | zero =>
+    rw [zero_mul, mul_zero]
+  | succ a ha=>
+    rw [add_one_succ, succ_mul, mul_succ, ha]
+
+-- Lemma 2.3.3
 lemma pos_no_0_div (n m : Nat) : n * m = 0 ↔ n = 0 ∨ m = 0 := by
   sorry
 
 -- Proposition 2.3.4
 lemma my_mul_add (a b c : Nat) : a * (b + c) = a * b + a * c := by
-  sorry
+  induction a with
+  |zero =>
+    rw [zero_mul, zero_mul, zero_mul, add_zero]
+  |succ n hn =>
+    rw [add_one_succ, succ_mul, succ_mul, succ_mul, hn]
+    nth_rw 2 [← add_assoc]
+    nth_rw 3 [add_assoc]
+    nth_rw 2 [add_comm b]
+    rw [← add_assoc, ← add_assoc]
 
 lemma my_add_mul (a b c : Nat) : (a + b) * c = a * c + b * c := by
-  sorry
+  rw [my_mul_comm, my_mul_add, my_mul_comm c b, my_mul_comm]
 
 -- Proposition 2.3.5
 lemma my_mul_assoc (a b c : Nat) : (a * b) * c = a * (b * c) := by
-  sorry
+  induction a with
+  | zero =>
+    rw [zero_mul, zero_mul, zero_mul]
+  | succ n hn =>
+    rw [add_one_succ, succ_mul, add_mul, succ_mul, hn]
 
 -- Proposition 2.3.6
-lemma mul_lt (a b c : Nat) : a < b → a * c < b * c := by
-  sorry
+lemma mul_lt (a b c : Nat) : (a < b ∧ c ≠ 0) → a * c < b * c := by
+  intro h
+  rcases h with ⟨h1, h2⟩
+  obtain ⟨x, hx⟩ := h1
+  rw [hx, my_add_mul, succ_mul]
+  induction c with
+  | zero =>
+    tauto
+  | succ y hy =>
+    rw [add_one_succ, mul_succ x y, my_add_succ]
+    use x*y+x+y
 
 -- Corollary 2.3.7
-lemma my_mul_right_cancel (a b c : Nat)  : a * c = b * c → a = b := by
+lemma my_mul_right_cancel (a b c : Nat)  : (a * c = b * c ∧ c ≠ 0) → a = b := by
   sorry
-
