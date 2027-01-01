@@ -367,6 +367,9 @@ lemma mul_succ (n m : Nat) : n * Nat.succ m = n * m + n := by
     rw [add_one_succ, succ_mul, succ_mul, ha, my_add_succ]
     rw [my_add_succ, add_assoc, add_comm a m, ← add_assoc]
 
+#check mul_one
+#check one_mul
+
 -- Lemma 2.3.2
 lemma my_mul_comm (n m : Nat) : n * m = m * n := by
   induction n with
@@ -376,8 +379,27 @@ lemma my_mul_comm (n m : Nat) : n * m = m * n := by
     rw [add_one_succ, succ_mul, mul_succ, ha]
 
 -- Lemma 2.3.3
-lemma pos_no_0_div (n m : Nat) : n * m = 0 ↔ n = 0 ∨ m = 0 := by
-  sorry
+lemma my_mul_eq_zero (n m : Nat) : n * m = 0 → n = 0 ∨ m = 0 := by
+  have h1 (a : Nat) (ha : a ≠ 0) : ∃ n , a = Nat.succ n := by
+        cases a with
+        |zero =>  tauto
+        |succ b => use b
+  contrapose!
+  intro h
+  rcases h with ⟨ha, hb⟩
+  apply h1 at ha
+  apply h1 at hb
+  rcases ha with ⟨ha1, ha2⟩
+  rcases hb with ⟨hb1, hb2⟩
+  rw [ha2, hb2, mul_succ, succ_mul, my_add_succ]
+  apply zero_ne_succ
+
+lemma my_zero_eq_mul (n m : Nat) : n = 0 ∨ m = 0 → n * m = 0 := by
+  intro h
+  rcases h with ha | hb
+  · rw [ha, zero_mul]
+  · rw [hb, mul_zero]
+
 
 -- Proposition 2.3.4
 lemma my_mul_add (a b c : Nat) : a * (b + c) = a * b + a * c := by
@@ -416,5 +438,33 @@ lemma mul_lt (a b c : Nat) : (a < b ∧ c ≠ 0) → a * c < b * c := by
     use x*y+x+y
 
 -- Corollary 2.3.7
-lemma my_mul_right_cancel (a b c : Nat)  : (a * c = b * c ∧ c ≠ 0) → a = b := by
+lemma my_mul_right_cancel (a b c : Nat) : (a * c = b * c ∧ c ≠ 0) → a = b := by
+  induction a generalizing b with
+  | zero =>
+    intro h
+    rcases h with ⟨ha, hb⟩
+    rw [zero_mul] at ha
+    symm at ha
+    apply my_mul_eq_zero at ha
+    tauto
+  | succ n hn=>
+    cases b with
+    |zero =>
+      intro h1
+      rcases h1 with ⟨h1a, h1b⟩
+      rw [zero_mul] at h1a
+      apply my_mul_eq_zero at h1a
+      tauto
+    |succ m =>
+      intro h2
+      rcases h2 with ⟨h2a, h2b⟩
+      rw [add_mul, add_mul, one_mul] at h2a
+      apply add_right_cancel at h2a
+      have h2 : n * c = m * c ∧ c ≠ 0 := And.intro h2a h2b
+      apply hn at h2
+      rw [h2]
+
+
+-- Proposition 2.3.9
+lemma euclidean_algorithm (n q : Nat) (ha : q ≠ 0) : ∃m , ∃r, (0 ≤ r ∧ r ≤ q) ∧ n = m * q + r := by
   sorry
